@@ -1,0 +1,96 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Shrimp atlas · Qwen feedback</title>
+<style>
+*{box-sizing:border-box}body{font:16px/1.45 system-ui,sans-serif;color:#183c43;background:#f7f6f0;margin:3vw auto;padding:0 3vw;max-width:1550px}h1{font:clamp(34px,5vw,68px)/1 Georgia;margin:.2em 0}h2{font:26px Georgia;margin:.4em 0}p{max-width:80ch}main{display:grid;grid-template-columns: minmax(0,2fr) minmax(290px,1fr);gap:28px}aside{border-left:1px solid #acbeba;padding:0 20px}select,button{font:inherit;padding:6px;margin:4px 4px 9px 0;max-width:100%}canvas{width:100%;height:auto;cursor:crosshair;background:#283b4c;display:block;image-rendering:pixelated}.axis{display:flex;justify-content:space-between;font:13px monospace}.word span{display:inline-block;font:15px monospace;padding:4px 7px;border:1px solid #b6cdca;background:#eef7f4;border-radius:4px;margin:2px}small{color:#526771}#coords{font:14px monospace}button{cursor:pointer}@media(max-width:750px){main{grid-template-columns:1fr}aside{border:0;padding:0}}
+button[aria-pressed="true"]{background:#183c43;color:white}
+#compare{border-top:1px solid #acbeba;margin-top:1.3rem;padding-top:.5rem}
+#compare button{font-size:14px;border:1px solid #719399;border-radius:4px}
+#release:disabled{cursor:default}
+</style><h1>Shrimp atlas</h1><p>Explore the periodic windows around Qwen’s period-six register. Hover to read the most likely token at each phase. Click to pin a cell.</p>
+<main><section><label>Scan <select id="layer"></select></label><button id="primary">Primary core</button><button id="baby">Period-18 baby core</button><div id="yrange"></div><canvas id="map" width="800" height="560" aria-label="Parameter map; use the candidate selector for keyboard navigation"></canvas><div class="axis"><span id="xmin"></span><span>steering strength α →</span><span id="xmax"></span></div><p><small>Color follows the first detected return lag of the final state. Slate cells had no detected state return within the scan’s cutoff. The long-period survey also checks every leading token in the last 384 steps. A cross marks the selected cell. Switching scans changes the resolution and sometimes the period detection limit.</small></p></section>
+<aside><label>Browse periodic patches <select id="patch"></select></label><h2 id="status"></h2><div id="coords"></div><p id="summary"></p><div class="word" id="word"></div><details><summary id="phaseTitle"></summary><pre style="white-space:pre-wrap" id="phases"></pre></details><section id="compare" hidden>
+  <h2>One word, different returns</h2>
+  <p>Pin any of these cells. Compare the six tokens above as the state return changes.</p>
+  <div id="examples"></div>
+</section><p><button id="release">Resume hover</button></p><small>Each chip is one decoded token. ␠ marks a space and ↵ marks a newline. A cycle can be read from any starting phase. Patch representatives are interior samples of connected equal-period cells. A patch can be part of a larger shrimp.</small></aside></main>
+<script>
+const layers=/*ATLAS_DATA*/null;
+const el=id=>document.getElementById(id), c=el('map'), ctx=c.getContext('2d');let l,grid,img,i,j,pinned=false;
+const showToken=s=>s.replaceAll(' ','␠').replaceAll('\n','↵').replaceAll('\t','⇥');
+function draw(){if(!img.complete||!img.naturalWidth)return;ctx.imageSmoothingEnabled=false;ctx.drawImage(img,0,0,c.width,c.height);const a=(j+.5)*c.width/l.x.length,b=(l.y.length-i-.5)*c.height/l.y.length;ctx.strokeStyle='#101923';ctx.lineWidth=4;for(const w of [4,1.5]){ctx.lineWidth=w;if(w<2)ctx.strokeStyle='white';ctx.beginPath();ctx.moveTo(a-8,b);ctx.lineTo(a+8,b);ctx.moveTo(a,b-8);ctx.lineTo(a,b+8);ctx.stroke()}}
+function inspect(row, col) {
+  i = row;
+  j = col;
+  const cell = i * l.x.length + j;
+  const state = l.families[grid[cell]];
+  const record = l.record;
+  const loop = record?.families[record.grid[cell]];
+  el('status').textContent = state ? 'State return at lag ' + state.period :
+    'State return unresolved' + (record ? ' through lag ' + record.limit : '');
+  el('coords').textContent = 'α ' + l.x[j].toFixed(9) + ' · log₁₀ T ' + l.y[i].toFixed(9);
+  let pieces = [];
+  if (record) {
+    el('summary').textContent = loop ?
+      'The same ' + loop.period + '-token sequence repeats across the last ' + record.steps + ' steps.' :
+      'No exact token repeat through lag ' + record.limit + ' across all ' + record.steps + ' steps.';
+    pieces = loop?.tokens ?? [];
+  } else if (state) {
+    el('summary').textContent = 'The final ' + state.period + ' steps contain a ' + state.short +
+      '-token word repeated ' + (state.period / state.short) + '×.';
+    pieces = state.word.slice(0, state.short);
+  } else {
+    el('summary').textContent = 'This scan saved token words only for detected state returns.';
+  }
+  el('word').replaceChildren(...pieces.map(piece => {
+    const chip = document.createElement('span');
+    chip.textContent = showToken(piece);
+    return chip;
+  }));
+  const all = state?.word ?? pieces;
+  const ids = state?.ids ?? loop?.token_ids;
+  el('phases').parentElement.hidden = !all.length;
+  el('phaseTitle').textContent = state ? 'Final ' + state.period + ' tokens in cyclic order' :
+    'Repeating token IDs in cyclic order';
+  el('phases').textContent = all.map((piece, n) =>
+    (n + 1) + '. ' + JSON.stringify(piece) + (ids ? '  [' + ids[n] + ']' : '')
+  ).join('\n');
+  if (record) {
+    for (const button of el('compare').querySelectorAll('button')) {
+      button.setAttribute('aria-pressed', String(Number(button.dataset.cell) === cell));
+    }
+  }
+  el('release').disabled = !pinned;
+  draw();
+}
+
+function setComparison() {
+  const panel = el('compare');
+  const record = l.record;
+  panel.hidden = !record;
+  if (!record) return;
+  const buttons = [];
+  for (const lag of [6, 12, 18, 0]) {
+    // Use the same token word in every comparison, including the unresolved case.
+    const cell = record.grid.findIndex((word, pos) =>
+      word === record.word && (l.families[grid[pos]]?.period ?? 0) === lag
+    );
+    if (cell < 0) continue;
+    const button = document.createElement('button');
+    button.dataset.cell = cell;
+    button.textContent = lag ? 'Lag ' + lag : 'Unresolved';
+    button.onclick = () => {
+      pinned = true;
+      el('patch').selectedIndex = -1;
+      inspect(Math.floor(cell / l.x.length), cell % l.x.length);
+    };
+    buttons.push(button);
+  }
+  el('examples').replaceChildren(...buttons);
+}
+function selectLayer(n){l=layers[n];grid=new Int32Array(l.x.length*l.y.length);let off=0;for(let k=0;k<l.runs.length;k+=2){grid.fill(l.runs[k],off,off+l.runs[k+1]);off+=l.runs[k+1]}pinned=false;img=new Image();img.onload=draw;img.src='data:image/png;base64,'+l.image;el('yrange').textContent='↑ log₁₀ temperature   '+l.y[0].toFixed(7)+' to '+l.y.at(-1).toFixed(7);el('xmin').textContent=l.x[0].toFixed(7);el('xmax').textContent=l.x.at(-1).toFixed(7);el('patch').replaceChildren(...l.candidates.map((p,k)=>new Option((k+1)+' · period '+p.p+' · '+p.n+' cells',k)));setComparison();let p=l.candidates[0];inspect(p.i,p.j)}
+layers.forEach((v,k)=>el('layer').add(new Option(v.title,k)));function landmark(n,x,y){el('layer').value=n;selectLayer(n);const nearest=(values,v)=>values.reduce((best,a,k)=>Math.abs(a-v)<Math.abs(values[best]-v)?k:best,0);el('patch').selectedIndex=-1;inspect(nearest(l.y,y),nearest(l.x,x))}
+el('primary').onclick=()=>landmark(1,.07293697809562831,-.15395151820007266);
+el('baby').onclick=()=>landmark(3,.07309264475743349,-.15440845070422535);el('baby').onclick();
+el('layer').onchange=e=>selectLayer(+e.target.value);el('patch').onchange=e=>{let p=l.candidates[+e.target.value];pinned=true;inspect(p.i,p.j)};
+function point(e){el('patch').selectedIndex=-1;let r=c.getBoundingClientRect();inspect(Math.max(0,Math.min(l.y.length-1,l.y.length-1-Math.floor((e.clientY-r.top)/r.height*l.y.length))),Math.max(0,Math.min(l.x.length-1,Math.floor((e.clientX-r.left)/r.width*l.x.length))))}
+c.onpointermove=e=>{if(!pinned)point(e)};c.onclick=e=>{pinned=true;point(e)};el('release').onclick=()=>{pinned=false;el('release').disabled=true};
+</script></html>

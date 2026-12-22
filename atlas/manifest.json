@@ -1,0 +1,61 @@
+{
+  "layers": [
+    {
+      "path": "hr10",
+      "title": "Neighborhood",
+      "hashes": {
+        "scan.json": "e097593736b6c1a0b781e9bc59f78fa2da9c858e69d62e261877ef4962884350",
+        "scan.npz": "b29668a41c6d906dee03c3268b62929f91e89b0f1119d15d588d8223c6da93a0"
+      },
+      "file": "hr10.npz",
+      "sha256": "a810e09e06def4366f492bbeb0f6f70b47df0cf82ac41820261dd29d16542dc7"
+    },
+    {
+      "path": "hr11",
+      "title": "Primary kite",
+      "hashes": {
+        "scan.json": "3950c577555e14263d92b3c3eb92c65b8de5c610ddf5835dce8ad7518bbb1245",
+        "scan.npz": "72a5c14898fd1f20e23aab34dbca0ac5419ee88084706748d066cf5bec3ea4b7"
+      },
+      "file": "hr11.npz",
+      "sha256": "be7c4c3c90e8c8d3681ec0d934c06df9da54c2e72272e3d4aec6f09390f9ea33"
+    },
+    {
+      "path": "bsz1",
+      "title": "Baby windows",
+      "hashes": {
+        "scan.json": "f912263ef09f18efe3a8a25352b3709036128b383bb51610db9fc6b51206873b",
+        "scan.npz": "2afe2dafb3ce73e0dc350144e4b66f31f6749924b55e5746aab6bf3ce6ac6033"
+      },
+      "file": "bsz1.npz",
+      "sha256": "3e8180972bbb00ceefd062cdeed5814d0947cc8c160a5aa6a19a674038a14e43"
+    },
+    {
+      "path": "bands/bsz1-periods",
+      "title": "Long-period survey",
+      "hashes": {
+        "scan.json": "83340db302a6539016de8cda8583dbac4b44bc6743c5f0dca59aeea1579637e9",
+        "scan.npz": "fc602d68bafbfdc39f945d277ff105c950475cf5f57648de1b9294dc1a3af9d8"
+      },
+      "file": "bsz1-periods.npz",
+      "sha256": "9ad1dfa6683a8548e15ca293d66033d809741a0e13576f1d5bdf2bd2ec947556"
+    },
+    {
+      "path": "gbz1",
+      "title": "Grandchild zoom",
+      "hashes": {
+        "scan.json": "c1ef1344c4ff16a04ae541cfb335c5eb763eaed6bbf79e6783757e02534aa839",
+        "scan.npz": "505955a5687fce3710e2291c0fa64938576b0e399d9e190bf3f5016a607ae111"
+      },
+      "file": "gbz1.npz",
+      "sha256": "45988c6f9007ad2f6f83fe5edc0dc065964aadc950788b44a98c52fc5bc462fe"
+    }
+  ],
+  "outputs": {
+    "index.html": "d8dbdcc2ef16d4f4d79a8b303c7c95fa262305cbec1e10cede6c71f094e84c1e",
+    "data/survey.json": "863e0d7bae7c235aa8f977930ff7951f87f30b95bf952230d70db87807807266",
+    "data/catalogue.json": "6d01c29d38c4d1c66b669288da126b505c77f0c9164c38479dea213ae124aa58",
+    "data/token-state.png": "6ddb02d7ed993836724dd3eff4f9215cb863be2ab3e86ac5e0b92480cff5d774",
+    "data/token-state.pdf": "4a4b5a68adf9cf7043ce2c5411740a41d9c2ed6c56c920bc9ae6db1ca02f3654"
+  }
+}

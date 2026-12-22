@@ -7,7 +7,18 @@ the model weights, the runners rerun the register experiments. Without them, a c
 the full-adder readouts from saved states and run the model-free tests. What a clone cannot check is listed under
 [Provenance](#provenance).
 
-**Version:** 21 November 2026, accompanying the first arXiv version of the article.
+**Version:** 21 November 2026, accompanying the first arXiv version of the article. The atlas was added on 22 December 2026.
+
+## Explore the register neighborhood
+
+[Open the interactive Qwen atlas](https://praxagent.ai/blog/interactive/shrimp-atlas/).
+Select **Lag 6**, **Lag 12** and **Lag 18**. The leading tokens repeat in the same order at all
+three settings, even though the feedback state takes one, two and three trips through that sequence
+to return. This is why the register readout checks the state itself.
+
+The [atlas code and instructions](atlas/) reproduce the five maps, patch catalogue and paired
+token/state figure from [compact grids](inputs/atlas/) without model weights. See also the
+[article and worked example](https://praxagent.ai/blog/posts/2026/10/chaos-bifurcations-language-model-feedback/#token-state-atlas).
 
 ## What the loop is
 
@@ -21,6 +32,7 @@ arithmetic on one CPU thread.
 
 | Path | What it holds |
 |---|---|
+| `atlas/`, `inputs/atlas/` | interactive atlas builder, survey analysis, figure generator and five compact grids |
 | `tools/` | the instrument (`validate_qwen_map.py`, `benchmark_qwen_batch.py` and the runner chain), runners, audits, analyses and figure scripts |
 | `tests/` | model-free tests of the runners, audits and launcher (fake backends and synthetic archives) |
 | `docs/` | the plan of each experiment, written before its runs, with dated revisions and results |
