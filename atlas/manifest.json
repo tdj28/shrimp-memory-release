@@ -52,7 +52,7 @@
     }
   ],
   "outputs": {
-    "index.html": "d8dbdcc2ef16d4f4d79a8b303c7c95fa262305cbec1e10cede6c71f094e84c1e",
+    "index.html": "ec7eb67b4ff34aee9f21e0aa8c339aaf22294bcc4691d164bd1fe000ad15f24d",
     "data/survey.json": "863e0d7bae7c235aa8f977930ff7951f87f30b95bf952230d70db87807807266",
     "data/catalogue.json": "6d01c29d38c4d1c66b669288da126b505c77f0c9164c38479dea213ae124aa58",
     "data/token-state.png": "6ddb02d7ed993836724dd3eff4f9215cb863be2ab3e86ac5e0b92480cff5d774",

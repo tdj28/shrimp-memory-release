@@ -5,7 +5,16 @@ button[aria-pressed="true"]{background:#183c43;color:white}
 #compare{border-top:1px solid #acbeba;margin-top:1.3rem;padding-top:.5rem}
 #compare button{font-size:14px;border:1px solid #719399;border-radius:4px}
 #release:disabled{cursor:default}
-</style><h1>Shrimp atlas</h1><p>Explore the periodic windows around Qwen’s period-six register. Hover to read the most likely token at each phase. Click to pin a cell.</p>
+nav{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0 1rem;border-bottom:1px solid #acbeba;margin-bottom:1.15rem}
+nav a{display:inline-flex;align-items:center;gap:.45rem;min-height:44px;font-size:.9375rem;font-weight:600;color:#155e63;text-underline-offset:.24em;text-decoration-thickness:1px}
+nav a:hover{color:#0b363a;text-decoration-thickness:2px}
+nav a:focus-visible{outline:2px solid #155e63;outline-offset:3px}
+</style>
+<nav aria-label="Blog navigation">
+  <a href="https://praxagent.ai/blog/"><span aria-hidden="true">←</span> Back to blog</a>
+  <a href="https://praxagent.ai/blog/posts/2026/10/chaos-bifurcations-language-model-feedback/#token-state-atlas">Read the article <span aria-hidden="true">→</span></a>
+</nav>
+<h1>Shrimp atlas</h1><p>Explore the periodic windows around Qwen’s period-six register. Hover to read the most likely token at each phase. Click to pin a cell.</p>
 <main><section><label>Scan <select id="layer"></select></label><button id="primary">Primary core</button><button id="baby">Period-18 baby core</button><div id="yrange"></div><canvas id="map" width="800" height="560" aria-label="Parameter map; use the candidate selector for keyboard navigation"></canvas><div class="axis"><span id="xmin"></span><span>steering strength α →</span><span id="xmax"></span></div><p><small>Color follows the first detected return lag of the final state. Slate cells had no detected state return within the scan’s cutoff. The long-period survey also checks every leading token in the last 384 steps. A cross marks the selected cell. Switching scans changes the resolution and sometimes the period detection limit.</small></p></section>
 <aside><label>Browse periodic patches <select id="patch"></select></label><h2 id="status"></h2><div id="coords"></div><p id="summary"></p><div class="word" id="word"></div><details><summary id="phaseTitle"></summary><pre style="white-space:pre-wrap" id="phases"></pre></details><section id="compare" hidden>
   <h2>One word, different returns</h2>
